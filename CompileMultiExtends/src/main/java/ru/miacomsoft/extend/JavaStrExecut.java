@@ -248,7 +248,7 @@ public class JavaStrExecut {
     }
 
     /**
-     * Компиляция файла Java с поддержкой package
+     * Компилирует файл Java с поддержкой множественного наследования
      */
     public boolean compileFile(String rootPath, String requestPath, CompileResult result) {
         boolean res = true;
@@ -263,6 +263,10 @@ public class JavaStrExecut {
 
             if (!InstanceClassName.containsKey(requestPath)) {
                 src = readFileToString(resourcePath);
+
+                // ПРЕПРОЦЕССИНГ: преобразуем множественное наследование
+                src = MultipleInheritancePreprocessor.preprocessMultipleInheritance(src);
+
                 hashCrs = getMd5Hash(src);
                 result.sourceCode = src;
                 result.success = false;
@@ -318,6 +322,11 @@ public class JavaStrExecut {
                     InstanceClassHash.put(hashCrs, compileObject);
                     InstanceClassName.put(requestPath, compileObject);
 
+                    // Если класс имеет аннотацию @extend, регистрируем его
+                    if (compileObject.ClassNat.isAnnotationPresent(ru.miacomsoft.extend.extend.class)) {
+                        registerExtendedClass(compileObject.ClassNat);
+                    }
+
                     System.out.println("✓ COMPILE File: " + requestPath + " -> " + compileObject.ClassNat.getName());
                     result.success = true;
                     result.compiledObject = compileObject;
@@ -338,6 +347,34 @@ public class JavaStrExecut {
             return false;
         }
         return res;
+    }
+
+    /**
+     * Регистрирует класс с аннотацией @extend в системе ExtendedObject
+     */
+    private void registerExtendedClass(Class<?> clazz) {
+        try {
+            ru.miacomsoft.extend.extend annotation =
+                    clazz.getAnnotation(ru.miacomsoft.extend.extend.class);
+
+            if (annotation != null) {
+                // Добавляем в статический кэш ExtendedObject
+                java.lang.reflect.Field cacheField =
+                        ru.miacomsoft.extend.ExtendedObject.class.getDeclaredField("extendedClassesCache");
+                cacheField.setAccessible(true);
+
+                @SuppressWarnings("unchecked")
+                java.util.Map<Class<?>, Class<?>[]> cache =
+                        (java.util.Map<Class<?>, Class<?>[]>) cacheField.get(null);
+
+                cache.put(clazz, annotation.value());
+
+                System.out.println("✓ Registered extended class: " + clazz.getName() +
+                        " with " + annotation.value().length + " parents");
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to register extended class: " + e.getMessage());
+        }
     }
 
     /**
@@ -613,5 +650,24 @@ public class JavaStrExecut {
         }
 
         return className;
+    }
+    /**
+     * Компилирует исходный код с поддержкой множественного наследования
+     */
+    public boolean compileWithMultipleInheritance(String name, String code, CompileResult result) {
+        // Препроцессинг: преобразуем множественное наследование
+        String processedCode = MultipleInheritancePreprocessor.preprocessMultipleInheritance(code);
+
+        // Логируем преобразование
+        if (!processedCode.equals(code)) {
+            System.out.println("✓ Множественное наследование преобразовано");
+            System.out.println("Оригинальный код:");
+            System.out.println(code.substring(0, Math.min(200, code.length())) + "...");
+            System.out.println("\nПреобразованный код:");
+            System.out.println(processedCode.substring(0, Math.min(300, processedCode.length())) + "...");
+        }
+
+        // Используем обычную компиляцию
+        return compile(name, new ArrayList<>(), new ArrayList<>(), processedCode, result);
     }
 }

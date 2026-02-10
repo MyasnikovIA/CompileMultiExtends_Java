@@ -1,4 +1,4 @@
-package ru.miacomsoft;
+package ru.miacomsoft.extend.example;
 
 import ru.miacomsoft.extend.ExtendedDynamicCompiler;
 import ru.miacomsoft.extend.ExtendedObject;

@@ -1,15 +1,16 @@
 package ru.miacomsoft.extend.example;
 
 
+import ru.miacomsoft.extend.ExtendedDynamicCompiler;
 import ru.miacomsoft.extend.MultipleInheritancePreprocessor;
 
 public class MultipleInheritanceTest1 {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         System.out.println("=== Test 1: Multiple Inheritance ===");
 
         String sourceCode =
-                "package test;\n" +
+             //   "package test;\n" +
                         "\n" +
                         "class Animal {\n" +
                         "    public void eat() {\n" +
@@ -32,6 +33,15 @@ public class MultipleInheritanceTest1 {
 
         // Препроцессинг
         String processed = MultipleInheritancePreprocessor.preprocessMultipleInheritance(sourceCode);
+
+
+
+        // Компилируем
+        Class<?> extension = ExtendedDynamicCompiler.compileFromSource(
+                SimpleTestExample.class,
+                "SimpleExtension",
+                processed
+        );
 
         System.out.println("\n=== Преобразованный код ===");
         System.out.println(processed);

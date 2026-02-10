@@ -3,7 +3,7 @@ package ru.miacomsoft;
 import ru.miacomsoft.extend.ExtendedObject;
 
 public class Main {
-    public static void main(String[] args) throws Exception{
+    public static void main(String[] args) throws Exception {
         // 1. Инициализировать
         ExtendedObject.init(Main.class);
 

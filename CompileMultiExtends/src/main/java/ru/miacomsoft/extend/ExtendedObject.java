@@ -8,8 +8,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ExtendedObject implements DynamicExtendable, Cloneable {
-    private static final Map<Class<?>, Class<?>[]> extendedClassesCache = new ConcurrentHashMap<>();
-    private static final Map<Class<?>, List<ExtensionWrapper>> extensionWrappersCache = new ConcurrentHashMap<>();
+    protected static final Map<Class<?>, Class<?>[]> extendedClassesCache = new ConcurrentHashMap<>();
+    protected static final Map<Class<?>, List<ExtensionWrapper>> extensionWrappersCache = new ConcurrentHashMap<>();
     private static volatile boolean initialized = false;
     private final Class<?> targetClass;
     private final List<ExtensionWrapper> extensions;
